@@ -26,6 +26,8 @@ jobs:
             sdk_ref: v9.3.1-release
           - ida_version: "9.4"
             sdk_ref: v9.4.0-release
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
 
     steps:
       - name: Check out repository
@@ -107,6 +109,8 @@ jobs:
             sdk_ref: v9.3.1-release
           - ida_version: "9.4"
             sdk_ref: v9.4.0-release
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
 
     steps:
       - name: Check out repository
@@ -170,6 +174,14 @@ jobs:
             cmake_arch: x86_64
           - ida_version: "9.4"
             sdk_ref: v9.4.0-release
+            arch: arm64
+            cmake_arch: arm64
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
+            arch: amd64
+            cmake_arch: x86_64
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
             arch: arm64
             cmake_arch: arm64
 
