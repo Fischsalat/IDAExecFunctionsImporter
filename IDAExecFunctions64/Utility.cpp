@@ -1,13 +1,18 @@
 #include "Utility.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <string_view>
 
 #ifdef __NT__
 #include <Windows.h>
 #else
 #include <dlfcn.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#else
 #include <link.h>
+#endif
 #endif
 
 #include <ida.hpp>
@@ -131,6 +136,25 @@ namespace
 		std::string Path;
 	};
 
+#ifdef __APPLE__
+	void FindLoadedModuleFileName(LoadedModuleSearch& Search)
+	{
+		for (uint32_t Index = 0; Index < _dyld_image_count(); ++Index)
+		{
+			const char* ImagePath = _dyld_get_image_name(Index);
+			if (!ImagePath)
+				continue;
+
+			const std::string_view Path(ImagePath);
+			const size_t FileNameStart = Path.find_last_of('/');
+			if (Path.substr(FileNameStart == std::string_view::npos ? 0 : FileNameStart + 1) == Search.FileName)
+			{
+				Search.Path = Path;
+				return;
+			}
+		}
+	}
+#else
 	int MatchLoadedModuleFileName(dl_phdr_info* Info, size_t, void* Context)
 	{
 		if (!Info->dlpi_name || Info->dlpi_name[0] == '\0')
@@ -147,6 +171,7 @@ namespace
 		Search.Path = Path;
 		return 1;
 	}
+#endif
 }
 #endif
 
@@ -157,11 +182,21 @@ void* FindLoadedPluginExport(const char* PluginName, const char* SymbolName)
 
 	return Module ? reinterpret_cast<void*>(GetProcAddress(Module, SymbolName)) : nullptr;
 #else
+#ifdef __APPLE__
+	const std::string FileName = std::string(PluginName) + ".dylib";
+#else
 	const std::string FileName = std::string(PluginName) + ".so";
+#endif
 
 	LoadedModuleSearch Search{ FileName, {} };
+#ifdef __APPLE__
+	FindLoadedModuleFileName(Search);
+	if (Search.Path.empty())
+		return nullptr;
+#else
 	if (dl_iterate_phdr(&MatchLoadedModuleFileName, &Search) == 0)
 		return nullptr;
+#endif
 
 	void* Module = dlopen(Search.Path.c_str(), RTLD_NOLOAD | RTLD_NOW);
 	if (!Module)

@@ -70,10 +70,12 @@ Download the artifact matching your IDA version and OS from the latest GitHub Ac
 
 Copy the plugin binary into the `plugins` directory of your latest IDA installation:
 
-| Platform | Binary                   | Example destination                              |
-| -------- | ------------------------ | ------------------------------------------------ |
-| Windows  | `IDAExecFunctions64.dll` | `C:\Program Files\IDA Professional 9.3\plugins\` |
-| Linux    | `IDAExecFunctions64.so`  | `~/idapro-9.3/plugins/` or `~/.idapro/plugins/`  |
+| Platform | Architecture | Binary                      | Example destination                              |
+| -------- | ------------ | --------------------------- | ------------------------------------------------ |
+| Windows  | amd64        | `IDAExecFunctions64.dll`    | `C:\Program Files\IDA Professional 9.3\plugins\` |
+| Linux    | amd64        | `IDAExecFunctions64.so`     | `~/idapro-9.3/plugins/` or `~/.idapro/plugins/`  |
+| macOS    | amd64        | `IDAExecFunctions64.dylib`  | `~/ida-pro-9.3.app/Contents/MacOS/plugins/`      |
+| macOS    | arm64        | `IDAExecFunctions64.dylib`  | `~/ida-pro-9.3.app/Contents/MacOS/plugins/`      |
 
 Restart IDA after copying the plugin.
 
@@ -111,7 +113,7 @@ IDAExecFunctionsImporter/
 +-- IDAExecFunctions64.sln
 ```
 
-Windows can be built through the Visual Studio solution, Linux through CMake.
+Windows can be built through the Visual Studio solution. Linux and macOS builds use CMake. macOS supports separate amd64 (`x86_64`) and arm64 builds using the matching IDA SDK libraries.
 
 ### Visual Studio
 
@@ -145,7 +147,20 @@ cmake --build build --parallel
 
 `IDA_SDK_PATH` must point at the `src` directory of the SDK and defaults to `IDA-SDK/src`. Pass `-DIDA_SDK_PATH=<path>/src` when the SDK is located elsewhere.
 
-The resulting `build/IDAExecFunctions64.so` is the plugin binary. Copy it into the `plugins` directory of your IDA installation and restart IDA.
+The resulting `build/IDAExecFunctions64.so` is the Linux plugin binary. Copy it into the `plugins` directory of your IDA installation and restart IDA.
+
+### macOS
+
+Build for the architecture of the IDA installation you use. For Apple Silicon (arm64):
+
+```sh
+cmake -S . -B build-arm64 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_OSX_ARCHITECTURES=arm64
+cmake --build build-arm64 --parallel
+```
+
+For Intel Macs (amd64), use the same commands with `build-amd64` and `-DCMAKE_OSX_ARCHITECTURES=x86_64`. `IDA_SDK_PATH` can be set as described above; CMake selects the matching IDA SDK library. Both builds produce `IDAExecFunctions64.dylib`. Copy the matching binary into IDA's `plugins` directory and restart IDA.
 
 ## `.idmap` V1 record format
 

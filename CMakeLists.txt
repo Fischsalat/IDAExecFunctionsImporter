@@ -20,6 +20,21 @@ if(WIN32)
     set(IDA_LIBRARY_CANDIDATES
         "${IDA_SDK_PATH}/lib/x64_win_64/ida.lib"
         "${IDA_SDK_PATH}/lib/x64_win_vc_64/ida.lib")
+elseif(APPLE)
+    if(CMAKE_OSX_ARCHITECTURES)
+        set(IDA_MACOS_ARCH "${CMAKE_OSX_ARCHITECTURES}")
+    else()
+        set(IDA_MACOS_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+    endif()
+
+    if(IDA_MACOS_ARCH MATCHES "arm64|aarch64")
+        set(IDA_MACOS_SDK_ARCH arm64)
+    else()
+        set(IDA_MACOS_SDK_ARCH x64)
+    endif()
+
+    set(IDA_LIBRARY_CANDIDATES
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.tbd")
 else()
     set(IDA_LIBRARY_CANDIDATES
         "${IDA_SDK_PATH}/lib/x64_linux_64/libida.so"
