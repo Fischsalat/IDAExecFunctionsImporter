@@ -34,6 +34,7 @@ elseif(APPLE)
     endif()
 
     set(IDA_LIBRARY_CANDIDATES
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.dylib"
         "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.tbd")
 else()
     set(IDA_LIBRARY_CANDIDATES
