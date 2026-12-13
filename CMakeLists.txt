@@ -15,7 +15,7 @@ if(NOT EXISTS "${IDA_SDK_PATH}/include/pro.h")
     message(FATAL_ERROR "No IDA SDK at '${IDA_SDK_PATH}'. Pass -DIDA_SDK_PATH=<ida-sdk>/src.")
 endif()
 
-# The second entry of each pair is the directory layout used by SDKs older than 9.3
+# SDKs older than 9.3 use different library directory names.
 if(WIN32)
     set(IDA_LIBRARY_CANDIDATES
         "${IDA_SDK_PATH}/lib/x64_win_64/ida.lib"
@@ -35,7 +35,9 @@ elseif(APPLE)
 
     set(IDA_LIBRARY_CANDIDATES
         "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.dylib"
-        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.tbd")
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.tbd"
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_clang_64/libida.dylib"
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_clang_64/libida.tbd")
 else()
     set(IDA_LIBRARY_CANDIDATES
         "${IDA_SDK_PATH}/lib/x64_linux_64/libida.so"
