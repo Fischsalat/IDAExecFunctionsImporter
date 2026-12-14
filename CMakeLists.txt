@@ -15,11 +15,29 @@ if(NOT EXISTS "${IDA_SDK_PATH}/include/pro.h")
     message(FATAL_ERROR "No IDA SDK at '${IDA_SDK_PATH}'. Pass -DIDA_SDK_PATH=<ida-sdk>/src.")
 endif()
 
-# The second entry of each pair is the directory layout used by SDKs older than 9.3
+# SDKs older than 9.3 use different library directory names.
 if(WIN32)
     set(IDA_LIBRARY_CANDIDATES
         "${IDA_SDK_PATH}/lib/x64_win_64/ida.lib"
         "${IDA_SDK_PATH}/lib/x64_win_vc_64/ida.lib")
+elseif(APPLE)
+    if(CMAKE_OSX_ARCHITECTURES)
+        set(IDA_MACOS_ARCH "${CMAKE_OSX_ARCHITECTURES}")
+    else()
+        set(IDA_MACOS_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+    endif()
+
+    if(IDA_MACOS_ARCH MATCHES "arm64|aarch64")
+        set(IDA_MACOS_SDK_ARCH arm64)
+    else()
+        set(IDA_MACOS_SDK_ARCH x64)
+    endif()
+
+    set(IDA_LIBRARY_CANDIDATES
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.dylib"
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_64/libida.tbd"
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_clang_64/libida.dylib"
+        "${IDA_SDK_PATH}/lib/${IDA_MACOS_SDK_ARCH}_mac_clang_64/libida.tbd")
 else()
     set(IDA_LIBRARY_CANDIDATES
         "${IDA_SDK_PATH}/lib/x64_linux_64/libida.so"

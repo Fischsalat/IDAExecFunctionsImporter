@@ -26,6 +26,8 @@ jobs:
             sdk_ref: v9.3.1-release
           - ida_version: "9.4"
             sdk_ref: v9.4.0-release
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
 
     steps:
       - name: Check out repository
@@ -107,6 +109,8 @@ jobs:
             sdk_ref: v9.3.1-release
           - ida_version: "9.4"
             sdk_ref: v9.4.0-release
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
 
     steps:
       - name: Check out repository
@@ -140,10 +144,83 @@ jobs:
           path: packages/*.zip
           if-no-files-found: error
 
+  build-macos:
+    name: IDA ${{ matrix.ida_version }} (macOS ${{ matrix.arch }})
+    runs-on: macos-15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ida_version: "9.2"
+            sdk_ref: v9.2.0-sdk.1
+            arch: amd64
+            cmake_arch: x86_64
+          - ida_version: "9.2"
+            sdk_ref: v9.2.0-sdk.1
+            arch: arm64
+            cmake_arch: arm64
+          - ida_version: "9.3"
+            sdk_ref: v9.3.1-release
+            arch: amd64
+            cmake_arch: x86_64
+          - ida_version: "9.3"
+            sdk_ref: v9.3.1-release
+            arch: arm64
+            cmake_arch: arm64
+          - ida_version: "9.4"
+            sdk_ref: v9.4.0-release
+            arch: amd64
+            cmake_arch: x86_64
+          - ida_version: "9.4"
+            sdk_ref: v9.4.0-release
+            arch: arm64
+            cmake_arch: arm64
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
+            arch: amd64
+            cmake_arch: x86_64
+          - ida_version: "9.5"
+            sdk_ref: v9.5.0-release
+            arch: arm64
+            cmake_arch: arm64
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Check out IDA ${{ matrix.ida_version }} SDK
+        uses: actions/checkout@v7
+        with:
+          repository: HexRaysSA/ida-sdk
+          ref: ${{ matrix.sdk_ref }}
+          path: ida-sdk-${{ matrix.ida_version }}
+
+      - name: Build release plugin
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.cmake_arch }} \
+            -DIDA_SDK_PATH="${{ github.workspace }}/ida-sdk-${{ matrix.ida_version }}/src"
+          cmake --build build --parallel
+
+      - name: Package plugin
+        run: |
+          PackageName="IDAExecFunctionsImporter-ida-${{ matrix.ida_version }}-macos-${{ matrix.arch }}.zip"
+          mkdir -p packages
+          zip -j "packages/$PackageName" build/IDAExecFunctions64.dylib
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: IDAExecFunctionsImporter-ida-${{ matrix.ida_version }}-macos-${{ matrix.arch }}
+          path: packages/*.zip
+          if-no-files-found: error
+
   release:
     name: Create release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-windows, build-linux]
+    needs: [build-windows, build-linux, build-macos]
     runs-on: ubuntu-latest
 
     permissions:
